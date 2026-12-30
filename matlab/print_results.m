@@ -6,7 +6,7 @@ function print_results(t, Y, s, metric, count, tcalc, p, titleStr)
     Vr = (x1.*x3 + x2.*x4) ./ R;
     Vn = (x1.*x4 - x2.*x3) ./ R;
     u_rad = control_from_lambda(Y(12,:), p);
-    J = criterion_J(t, H, Vn, Vr, u_rad);
+    J = criterion_J(t, H, Vn, Vr, u_rad, p);
 
     fprintf('\n--- %s (tf = %d с) ---\n', titleStr, p.tf);
     fprintf('Поколение/Итерация: %d | Невязка/Пригодность: %.6e | Время: %.2f с\n', ...
@@ -14,9 +14,9 @@ function print_results(t, Y, s, metric, count, tcalc, p, titleStr)
     for i = 1:6
         fprintf('lambda%d(0) = %.8e\n', i, s(i));
     end
-    fprintf('h(tf)       = %.6f м (цель 50)\n', H(end));
-    fprintf('Vn(tf)      = %.6f м/с (цель 2)\n', Vn(end));
-    fprintf('Vr(tf)      = %.6f м/с (цель -5)\n', Vr(end));
+    fprintf('h(tf)       = %.6f м (цель %.0f)\n', H(end), p.h_term);
+    fprintf('Vn(tf)      = %.6f м/с (цель %.0f)\n', Vn(end), p.Vn_term);
+    fprintf('Vr(tf)      = %.6f м/с (цель %.0f)\n', Vr(end), p.Vr_term);
     fprintf('m(tf)       = %.3f кг\n', Y(5, end));
     fprintf('lambda5(tf) = %.3e (цель 0)\n', Y(11, end));
     fprintf('lambda6(tf) = %.3e (цель 0)\n', Y(12, end));
@@ -31,11 +31,11 @@ function u_rad = control_from_lambda(l6, p)
     end
 end
 
-function J = criterion_J(t, H, Vn, Vr, u_rad)
+function J = criterion_J(t, H, Vn, Vr, u_rad, p)
+    integrand = (H/p.h_ref).^2 + (Vn/p.Vn_ref).^2 + (Vr/p.Vr_ref).^2 + u_rad.^2;
     if exist('trapz', 'builtin') || exist('trapz', 'file')
-        J = trapz(t, (H/18000).^2 + (Vn/200).^2 + (Vr/1650).^2 + u_rad.^2);
+        J = trapz(t, integrand);
     else
-        J = sum((H/18000).^2 + (Vn/200).^2 + (Vr/1650).^2 + u_rad.^2) ...
-            * (t(end) - t(1)) / (numel(t) - 1);
+        J = sum(integrand) * (t(end) - t(1)) / (numel(t) - 1);
     end
 end

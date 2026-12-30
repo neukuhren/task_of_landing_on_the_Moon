@@ -15,7 +15,7 @@ ga_fast = ~isempty(getenv('GA_FAST'));
 p = default_model_params();
 p.use_sat = true;
 
-x0 = [0; p.Rm + 18000; -1650; 0; 1200; 0];
+x0 = initial_state(p);
 
 % Umax: вычисляется так же, как в пристрелке (если уже есть файл), иначе пересчёт.
 shoot_metrics = fullfile(REPO_ROOT, 'results', 'shooting', 'metrics_shooting.txt');
@@ -34,7 +34,7 @@ else
              8.46566595e+00; -7.11330263e+01; -6.78490369e+02];
     t = linspace(0, p.tf, 1001);
     Y_tmp = RK4(t, [x0; s_tmp], p_tmp);
-    p.Umax = 0.75 * max(abs(-Y_tmp(12,:) / (2*p.T)));
+    p.Umax = p.ku * max(abs(-Y_tmp(12,:) / (2*p.T)));
     fprintf('Umax ≈ %.4f град (грубая оценка без дожима пристрелки)\n', rad2deg(p.Umax));
 end
 

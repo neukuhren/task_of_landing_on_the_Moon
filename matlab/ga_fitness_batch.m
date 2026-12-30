@@ -28,9 +28,9 @@ function fit = ga_fitness_batch(Q, ga_p, p, sc, x0)
     phi1 = x2 ./ R.^2;
     trans = l1 + l3.*x4.*phi1 - l4.*x3.*phi1;
 
-    F = [(H - 50) / p.resScale(1);
-         (Vn - 2) / p.resScale(2);
-         (Vr + 5) / p.resScale(3);
+    F = [(H - p.h_term) / p.resScale(1);
+         (Vn - p.Vn_term) / p.resScale(2);
+         (Vr - p.Vr_term) / p.resScale(3);
          l5 / p.resScale(4);
          l6 / p.resScale(5);
          trans / p.resScale(6)];

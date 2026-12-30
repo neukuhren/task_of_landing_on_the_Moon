@@ -12,7 +12,7 @@ end
 
 p = default_model_params();
 
-x0 = [0; p.Rm + 18000; -1650; 0; 1200; 0];
+x0 = initial_state(p);
 
 s0 = [-1.98477657e-01; -2.86989192e-02; -3.76045922e+00; ...
       8.46566595e+00; -7.11330263e+01;  -6.78490369e+02];
@@ -27,10 +27,10 @@ p.use_sat = false;
 p.Umax = inf;
 Y_est = RK4(t, [x0; s0], p);
 u0_rad = -Y_est(12, :) / (2 * p.T);
-Umax_rad = 0.75 * max(abs(u0_rad));
+Umax_rad = p.ku * max(abs(u0_rad));
 fprintf('Оценка без ограничений (при s0 из табл. 5):\n');
-fprintf('max|u0| = %.4f град | Umax (ku=0.75) = %.4f град (%.6f рад)\n\n', ...
-    rad2deg(max(abs(u0_rad))), rad2deg(Umax_rad), Umax_rad);
+fprintf('max|u0| = %.4f град | Umax (ku=%.2f) = %.4f град (%.6f рад)\n\n', ...
+    rad2deg(max(abs(u0_rad))), p.ku, rad2deg(Umax_rad), Umax_rad);
 
 %% Шаг 1b: пристрелка без насыщения (диагностика сходимости Ньютона)
 fprintf('Пристрелка без ограничений (Ньютон)\n');

@@ -6,6 +6,7 @@
 
 - [`matlab/`](matlab/) — **рабочие скрипты** (MATLAB / GNU Octave), см. [`matlab/README.md`](matlab/README.md)
 - [`docs/assignment/`](docs/assignment/) — исходные материалы (PDF, эталонные `.m` из архива)
+- [`docs/variant-15.md`](docs/variant-15.md) — зафиксированные параметры варианта 15 (табл. 1–2, 4 ДЗ1.pdf)
 - [`docs/verification-report.md`](docs/verification-report.md) — отчёт о проверке и прогоне в облаке
 - [`results/`](results/) — PNG-графики после запуска
 

@@ -41,6 +41,7 @@ sudo apt install octave octave-optim   # опционально, для паке
 | `PRISTRELKA_ITOGI.m` | Пристрелка: оценка `Umax`, два этапа с/без насыщения `u` |
 | `GA_ITOGI.m` | ГА + дожим Ньютоном |
 | `shooting_newton.m` | Ньютон–LM по невязкам краевой задачи |
+| `variant_params.m` | **Единый источник** параметров варианта 15 (см. `docs/variant-15.md`) |
 | `f_ode.m`, `RK4.m` | Модель 2 и интегрирование |
 | `residual_terminal.m` | 6 нормированных невязок |
 
