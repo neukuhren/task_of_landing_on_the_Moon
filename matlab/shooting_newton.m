@@ -1,75 +1,60 @@
 function [Y, s, iter, F] = shooting_newton(x0, s0, p, tol, max_iter, N)
-% Пристрелка: Ньютон с демпфированием шага и регуляризацией (Levenberg–Marquardt).
+% Пристрелка: Ньютон с регуляризацией (Левенберг–Марквардт) и дроблением шага.
     sc = [1e-2; 1e-1; 5; 10; 4; 1000];
-    q = s0 ./ sc;
+    q = s0(:) ./ sc;
     mu = 1e-2;
+    alphas = 0.5 .^ (0:7);
 
-    [F, Y] = shooting_eval(q, sc, x0, p, N);
+    F = residuals(q, sc, x0, p, N);
     for iter = 0:max_iter
-        fprintf('Итерация %2d | ||F|| = %.3e\n', iter, norm(F));
+        if mod(iter, 10) == 0 || norm(F) < tol
+            fprintf('Итерация %3d | ||F|| = %.3e\n', iter, norm(F));
+        end
         if norm(F) < tol || iter == max_iter
             break;
         end
 
-        J = numeric_jacobian(@(qq) shooting_eval_F(qq, sc, x0, p, N), q);
-        A = J' * J + mu * eye(6);
-        d = -A \ (J' * F);
+        % Центральные разности: задача плохо обусловлена (старшее сингулярное
+        % число якобиана ~1e9), односторонние разности дают неверное направление.
+        h = 1e-8 * max(1, abs(q));
+        Q = repmat(q, 1, 12) + [diag(h), -diag(h)];
+        Fd = residuals(Q, sc, x0, p, N);
+        J = (Fd(:, 1:6) - Fd(:, 7:12)) ./ repmat(2*h.', 6, 1);
 
-        a = 1;
         accepted = false;
-        Fn = F;
-        Yn = Y;
-        while a > 1e-6
-            qn = q + a * d;
-            [Fn, Yn] = shooting_eval(qn, sc, x0, p, N);
-            if all(isfinite(Fn)) && norm(Fn) < norm(F)
+        while mu < 1e10
+            d = -[J; sqrt(mu)*eye(6)] \ [F; zeros(6, 1)];
+            Fn = residuals(repmat(q, 1, numel(alphas)) + d*alphas, sc, x0, p, N);
+            nrm = sqrt(sum(Fn.^2, 1));
+            nrm(~isfinite(nrm) | imag(nrm) ~= 0) = inf;
+            [best, k] = min(nrm);
+            if best < norm(F)
+                if alphas(k) == 1
+                    mu = max(mu/10, 1e-12);
+                else
+                    mu = min(mu*3, 1e6);
+                end
+                q = q + alphas(k)*d;
+                F = Fn(:, k);
                 accepted = true;
                 break;
             end
-            a = a / 2;
+            mu = mu * 10;
         end
-
         if ~accepted
-            mu = min(mu * 10, 1e8);
-            if mu >= 1e8
-                warning('shooting_newton:НеудачныйШаг', ...
-                    'Не удалось уменьшить невязку на шаге Ньютона.');
-                break;
-            end
-            continue;
+            fprintf('Итерация %3d | ||F|| = %.3e: уменьшить невязку не удаётся.\n', ...
+                iter, norm(F));
+            break;
         end
-
-        if norm(Fn) < 0.25 * norm(F)
-            mu = max(mu / 10, 1e-10);
-        else
-            mu = min(mu * 3, 1e6);
-        end
-        q = qn;
-        F = Fn;
-        Y = Yn;
     end
     s = q .* sc;
+    Y = RK4(linspace(0, p.tf, N), [x0(:); s], p);
 end
 
-function F = shooting_eval_F(q, sc, x0, p, N)
-    F = shooting_eval(q, sc, x0, p, N);
-end
-
-function [F, Y] = shooting_eval(q, sc, x0, p, N)
-    t = linspace(0, p.tf, N);
-    Y = RK4(t, [x0(:); q(:) .* sc(:)], p);
-    F = residual_terminal(Y(:, end), p);
-end
-
-function J = numeric_jacobian(fun, q)
-    F0 = fun(q);
-    n = numel(q);
-    m = numel(F0);
-    J = zeros(m, n);
-    for j = 1:n
-        h = 1e-5 * max(1, abs(q(j)));
-        dq = zeros(n, 1);
-        dq(j) = h;
-        J(:, j) = (fun(q + dq) - F0) / h;
+function F = residuals(Q, sc, x0, p, N)
+    Yf = rk4_final(x0, Q .* repmat(sc, 1, size(Q, 2)), p, N);
+    F = zeros(6, size(Q, 2));
+    for j = 1:size(Q, 2)
+        F(:, j) = residual_terminal(Yf(:, j), p);
     end
 end

@@ -1,10 +1,9 @@
-function [bestQ, bestFit, bestGen] = ga_optimize(q0, lb, ub, ga_p, p, sc, x0)
-% Генетический алгоритм подбора начальных сопряжённых переменных.
-    n = 6;
-    N = ga_p.NPop;
-    Q = min(max(repmat(q0, 1, N) + 0.1*randn(n, N), lb), ub);
-    Q(:, 1) = q0;
-    fit = ga_fitness_batch(Q, ga_p, p, sc, x0);
+function [bestQ, bestFit, bestGen] = ga_optimize(Q, fitfun, lb, ub, ga_p)
+% Генетический алгоритм: элитизм, турнирный отбор, BLX-кроссовер, гауссова мутация.
+% Q — начальная популяция (гены по строкам, особи по столбцам),
+% fitfun(Q) — пригодности столбцов (меньше — лучше).
+    [n, N] = size(Q);
+    fit = fitfun(Q);
     [bestFit, idx] = min(fit);
     bestQ = Q(:, idx);
     bestGen = 0;
@@ -34,7 +33,7 @@ function [bestQ, bestFit, bestGen] = ga_optimize(q0, lb, ub, ga_p, p, sc, x0)
         children = min(max(children + mut.*(sigma*randn(size(children))), lb), ub);
 
         Q = [newQ, children];
-        fit = ga_fitness_batch(Q, ga_p, p, sc, x0);
+        fit = fitfun(Q);
         [curBest, idx] = min(fit);
         if curBest < bestFit
             bestFit = curBest;

@@ -12,7 +12,7 @@ function print_results(t, Y, s, metric, count, tcalc, p, titleStr)
     fprintf('Поколение/Итерация: %d | Невязка/Пригодность: %.6e | Время: %.2f с\n', ...
         count, metric, tcalc);
     for i = 1:6
-        fprintf('lambda%d(0) = %.8e\n', i, s(i));
+        fprintf('lambda%d(0) = %.16e\n', i, s(i));
     end
     fprintf('h(tf)       = %.6f м (цель %.0f)\n', H(end), p.h_term);
     fprintf('Vn(tf)      = %.6f м/с (цель %.0f)\n', Vn(end), p.Vn_term);

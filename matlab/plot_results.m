@@ -1,5 +1,6 @@
 function plot_results(t, Y, p, prefix, outDir)
 % Графики состояния, траектории, управления и lambda (LineWidth = 2).
+% Зелёный маркер — начало, красный — заданное терминальное значение.
     if nargin < 5
         outDir = '';
     end
@@ -32,9 +33,9 @@ function plot_results(t, Y, p, prefix, outDir)
     end
     state_plots = {
         t, x1, 'x, м', 'Координата x', NaN;
-        t, H,  'h, м', 'Высота h', 50;
-        t, Vr, 'V_r, м/с', 'Радиальная скорость V_r', -5;
-        t, Vn, 'V_n, м/с', 'Нормальная скорость V_n', 2;
+        t, H,  'h, м', 'Высота h', p.h_term;
+        t, Vr, 'V_r, м/с', 'Радиальная скорость V_r', p.Vr_term;
+        t, Vn, 'V_n, м/с', 'Нормальная скорость V_n', p.Vn_term;
         t, m,  'm, кг', 'Масса m', NaN;
         t, th, '\theta, град', 'Угол тангажа \theta', NaN;
     };
@@ -110,6 +111,10 @@ function plot_results(t, Y, p, prefix, outDir)
         plot(t, lam(i,:), 'LineWidth', lw);
         hold on;
         plot(t(1), lam(i,1), 'go', 'MarkerFaceColor', 'g');
+        if i >= 5
+            % lambda5(tf) = lambda6(tf) = 0 — условия трансверсальности
+            plot(t(end), 0, 'ro', 'MarkerFaceColor', 'r');
+        end
         grid on;
         xlabel('t, с');
         ylabel(sprintf('\\lambda_%d', i));
@@ -131,5 +136,10 @@ function save_fig(fig, outDir, name)
     catch
         saveas(fig, path);
     end
+    % .fig формата MATLAB умеет писать только MATLAB (Octave сохраняет свой формат).
+    if ~exist('OCTAVE_VERSION', 'builtin')
+        set(fig, 'Visible', 'on');
+        savefig(fig, fullfile(outDir, [name '.fig']));
+    end
     close(fig);
-end
+end

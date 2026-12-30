@@ -1,4 +1,4 @@
 % Последовательный прогон пристрелки и ГА (для MATLAB/Octave).
-ROOT = fileparts(mfilename('fullpath'));
-run(fullfile(ROOT, 'PRISTRELKA_ITOGI.m'));
-run(fullfile(ROOT, 'GA_ITOGI.m'));
+% Скрипты делают clear, поэтому путь вычисляется заново для каждого.
+run(fullfile(fileparts(mfilename('fullpath')), 'PRISTRELKA_ITOGI.m'));
+run(fullfile(fileparts(mfilename('fullpath')), 'GA_ITOGI.m'));
