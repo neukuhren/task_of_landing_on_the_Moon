@@ -6,9 +6,10 @@ function F = residual_terminal(z, p)
     Vr = (x1*x3 + x2*x4) / R;
     Vn = (x1*x4 - x2*x3) / R;
 
-    l1 = z(7); l3 = z(9); l4 = z(10); l5 = z(11); l6 = z(12);
-    phi1 = x2 / R^2;
-    trans = l1 + l3*x4*phi1 - l4*x3*phi1;
+    l1 = z(7); l2 = z(8); l3 = z(9); l4 = z(10); l5 = z(11); l6 = z(12);
+    % Трансверсальность: lambda ортогонален касательной к терминальному многообразию
+    % при свободном азимуте (h, Vn, Vr фиксированы).
+    trans = (l1*x2 - l2*x1 + l3*x4 - l4*x3) / R;
 
     F = [(H - p.h_term) / p.resScale(1);
          (Vn - p.Vn_term) / p.resScale(2);

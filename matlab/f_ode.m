@@ -26,12 +26,13 @@ function dY = f_ode(Y, p)
     dx5 = -p.K * p.P * ones(size(x5));
     dx6 = (u - x6) / p.T;
 
-    dl1 =  2*H.*x1./(p.h_ref^2.*R) - 2*Vr.*Vn*D.*x2./R.^2 + p.mu*l3./R.^3 ...
+    % dl/dt = -dH/dx (формулы (32) отчёта)
+    dl1 = -2*H.*x1./(p.h_ref^2.*R) - 2*Vr.*Vn*D.*x2./R.^2 + p.mu*l3./R.^3 ...
            - 3*p.mu*x1.*G./R.^5 - p.P*x2.*S./(x5.*R.^2);
-    dl2 =  2*H.*x2./(p.h_ref^2.*R) + 2*Vr.*Vn*D.*x1./R.^2 + p.mu*l4./R.^3 ...
+    dl2 = -2*H.*x2./(p.h_ref^2.*R) + 2*Vr.*Vn*D.*x1./R.^2 + p.mu*l4./R.^3 ...
            - 3*p.mu*x2.*G./R.^5 + p.P*x1.*S./(x5.*R.^2);
-    dl3 =  2*Vr.*x1./(p.Vn_ref^2.*R)  - 2*Vn.*x2./(p.Vr_ref^2.*R) - l1;
-    dl4 =  2*Vr.*x2./(p.Vn_ref^2.*R)  + 2*Vn.*x1./(p.Vr_ref^2.*R) - l2;
+    dl3 =  2*Vn.*x2./(p.Vn_ref^2.*R) - 2*Vr.*x1./(p.Vr_ref^2.*R) - l1;
+    dl4 = -2*Vn.*x1./(p.Vn_ref^2.*R) - 2*Vr.*x2./(p.Vr_ref^2.*R) - l2;
     dl5 = -p.P .* (l3 .* cos(psi) - l4 .* sin(psi)) ./ x5.^2;
     dl6 = -p.P .* S ./ x5 + l6 / p.T;
 
