@@ -106,5 +106,5 @@ dλ6/dt = −P·S/x5 + λ6/T
 ## 7. Что остаётся
 
 1. Прогнать `matlab/run_all.m` в MATLAB (получить `.fig`, убедиться в тех же числах).
-2. Оформить Word-отчёт с верными сопряжёнными уравнениями, трансверсальностью, числами из разделов 3–4 и листингами из `matlab/`.
-3. Архив кода и письмо на `amas@bmstu.ru`, `scherbak.olga.j@bmstu.ru`.
+2. Доделать вручную отчёт `report/draft-submission.docx`: формулы по пометкам `[MathType: …]`, титульный лист.
+3. Отправить архив `deliver/task_of_landing_on_the_Moon_var15.zip` на `amas@bmstu.ru`, `scherbak.olga.j@bmstu.ru`.
